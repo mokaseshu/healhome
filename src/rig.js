@@ -33,7 +33,7 @@ uniform vec4 k;
 uniform vec3 shade;
 out vec4 o;
 void main(){
-  vec4 c=texture(photo,t,-.6);
+  vec4 c=texture(photo,t,shade.z-.6);
   float l=mix(shade.x,1.,smoothstep(0.,1.,shade.y*1.7-(1.-q.y)*.7));
   o=vec4(c.rgb*mix(vec3(1.,.8,.62),vec3(1.),l)*l*k.rgb,c.a)*k.a;
 }`;
@@ -47,12 +47,12 @@ uniform float lod;
 out vec4 o;
 void main(){
   vec4 c=vec4(0.);
-  for(int i=0;i<20;i++){
-    float f=float(i),r=sqrt((f+.5)/20.),g=f*2.39996;
-    vec2 p=t+vec2(cos(g),sin(g))*r*soft.xy+soft.zw*(f/19.-.5);
+  for(int i=0;i<16;i++){
+    float f=float(i),r=sqrt((f+.5)/16.),g=f*2.39996;
+    vec2 p=t+vec2(cos(g),sin(g))*r*soft.xy+soft.zw*(f/15.-.5);
     c+=textureLod(photo,clamp(p,edge.xy,edge.zw),lod);
   }
-  o=c*.05*vec4(k.rgb,1.)*k.a;
+  o=c*.0625*vec4(k.rgb,1.)*k.a;
 }`;
 const VQ = `#version 300 es
 in vec2 a;
@@ -63,15 +63,14 @@ void main(){q=a;gl_Position=m*vec4(at.xy+a*at.zw,0.,1.);}`;
 const STEAM = `#version 300 es
 precision highp float;
 in vec2 q;
-uniform sampler2D steam;
+uniform sampler2D steam,noise;
 uniform vec4 k;
 out vec4 o;
-float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+vec2 n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return texture(noise,(i+f+.5)/64.).rg;}
 void main(){
   float up=1.-q.y;
   vec2 s=vec2(q.x*2.2+k.y*9.,q.y*2.4+k.z);
-  vec2 d=vec2(n(s)+.5*n(s*2.1),n(s+19.)+.5*n(s*2.1+7.))-.75;
+  vec2 d=n(s)+.5*n(s*2.1+7.)-.75;
   vec2 p=q+d*vec2(.34,.16)*(.2+up);
   float c=texture(steam,vec2((k.x+clamp(p.x,.01,.99))/3.,clamp(p.y,.01,.99))).r;
   float e=smoothstep(0.,.16,q.x)*smoothstep(1.,.84,q.x)*smoothstep(1.,.72,q.y)*smoothstep(0.,.3,q.y);
@@ -166,14 +165,15 @@ export async function createRig(canvas, { base, small, dpr }) {
 
   const [photo, relief, steam] = await Promise.all([load(`${base}photo${small ? '-s' : ''}.webp`), load(`${base}relief.webp`), load(`${base}steam.webp`)]);
 
-  let sharp, soft, puff, dark, fine, plain, quad, atlas;
+  let sharp, soft, puff, dark, fine, even, plain, quad, atlas;
   const start = () => {
     sharp = program(VS, FS);
     soft = program(VS, BLUR);
     puff = program(VQ, STEAM);
     dark = program(VQ, SHADOW);
-    fine = small ? grid(120, 72) : grid(180, 100);
-    plain = grid(22, 22);
+    fine = small ? grid(100, 56) : grid(136, 76);
+    even = grid(64, 28);
+    plain = grid(14, 14);
     quad = grid(1, 1);
     const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
     const texture = (unit, img, mips, format) => {
@@ -186,13 +186,22 @@ export async function createRig(canvas, { base, small, dpr }) {
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mips ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
       if (mips) gl.generateMipmap(gl.TEXTURE_2D);
-      if (mips && aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 4);
+      if (mips && aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 2);
     };
     texture(0, photo, true, [gl.RGBA8, gl.RGBA]);
     texture(1, relief, false, [gl.R8, gl.RED]);
     texture(2, steam, false, [gl.R8, gl.RED]);
     atlas = [photo.naturalWidth, photo.naturalHeight];
-    for (const [g, tex] of [[sharp, { photo: 0, relief: 1 }], [soft, { photo: 0, relief: 1 }], [puff, { steam: 2 }]]) {
+    const grit = new Uint8Array(64 * 64 * 2);
+    let seed = 9;
+    for (let i = 0; i < grit.length; i++) grit[i] = (seed = (seed * 16807) % 2147483647) >> 7;
+    gl.activeTexture(gl.TEXTURE3);
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, 64, 64, 0, gl.RG, gl.UNSIGNED_BYTE, grit);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    for (const [g, tex] of [[sharp, { photo: 0, relief: 1 }], [soft, { photo: 0, relief: 1 }], [puff, { steam: 2, noise: 3 }]]) {
       gl.useProgram(g.p);
       for (const n in tex) gl.uniform1i(g.u[n], tex[n]);
     }
@@ -241,7 +250,7 @@ export async function createRig(canvas, { base, small, dpr }) {
     gl.drawElements(gl.TRIANGLES, mesh.n, gl.UNSIGNED_SHORT, 0);
   };
   const part = (name, seatOf, model, light, floor = 1, a = 1) =>
-    a > 0.002 && piece(sharp, fine, name, model, [1, 1, 1, a], (u, e) => {
+    a > 0.002 && piece(sharp, name.endsWith('b') ? fine : even, name, model, [1, 1, 1, a], (u, e) => {
       const [x0, y0, x1, y1] = e.at;
       gl.uniform4f(u.at, x0 - MID[0], y0 - MID[1], x1 - x0, y1 - y0);
       gl.uniform4f(u.z, e.z[0], e.z[1] - e.z[0], seatOf.zp, 1 / D0);
@@ -264,11 +273,11 @@ export async function createRig(canvas, { base, small, dpr }) {
       gl.uniform4f(u.z, e.z[0], e.z[1] - e.z[0], 0, 0);
       gl.uniform2f(u.pv, 0, 0);
     };
-    if (out < 0.7 && fast < 1.5) {
+    if (out < 2.4 && fast < 3) {
       piece(sharp, plain, b.name, model, tone, (u) => {
         set(u);
-        gl.uniform1f(u.grow, 1.04);
-        gl.uniform3f(u.shade, 1, 1, 0);
+        gl.uniform1f(u.grow, 1.05);
+        gl.uniform3f(u.shade, 1, 1, Math.log2(1 + out * 0.8));
       });
       return;
     }

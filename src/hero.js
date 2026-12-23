@@ -342,18 +342,19 @@ export function startTiffin({ gsap, ScrollTrigger, calm, fine }) {
     rig.render(view, drift(t, dt, H, W, zoom), plumes(t));
   };
 
-  const slow = { n: 0, sum: 0, step: 0 };
+  const slow = { list: [], bad: 0, step: 0 };
   const watch = (dt) => {
-    if (slow.step > 1 || dt > 250) return;
-    slow.n++;
-    slow.sum += dt;
-    if (slow.n < 45) return;
-    if (slow.sum / slow.n > 24) {
-      slow.step++;
-      rig.dpr = slow.step === 1 ? Math.min(1.25, rig.dpr) : 0.85;
-      size();
-    } else slow.step = 9;
-    slow.n = slow.sum = 0;
+    if (slow.step > 1 || dt > 250 || !document.hasFocus()) return;
+    slow.list.push(dt);
+    if (slow.list.length < 50) return;
+    const typical = slow.list.sort((a, b) => a - b)[25];
+    slow.list = [];
+    slow.bad = typical > 23 ? slow.bad + 1 : 0;
+    if (slow.bad < 2) return;
+    slow.bad = 0;
+    slow.step++;
+    rig.dpr = slow.step === 1 ? Math.min(1.35, rig.dpr) : 1;
+    size();
   };
 
   const lean = (e) => {
@@ -410,13 +411,13 @@ export function startTiffin({ gsap, ScrollTrigger, calm, fine }) {
     if (!fine && 'DeviceOrientationEvent' in window && !DeviceOrientationEvent.requestPermission) addEventListener('deviceorientation', (e) => seen && lean(e), { passive: true });
     let busy = 0;
     let skip = false;
-    const wake = () => (busy = performance.now() + 700);
+    const wake = () => (busy = performance.now() + (fine ? 15000 : 700));
     ['scroll', 'pointermove', 'touchmove'].forEach((n) => addEventListener(n, wake, { passive: true }));
     setTimeout(wake, 0);
     gsap.ticker.add((t, dt) => {
       if (!seen || document.hidden || window.__hold) return;
       const idle = performance.now() > busy && !gsap.isTweening(intro);
-      skip = idle && !fine && !skip;
+      skip = idle && !skip;
       if (skip) return;
       frame(t);
       if (!idle) watch(dt);
