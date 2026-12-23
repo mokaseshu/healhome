@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Order a meal | HealHome</title>
+<meta name="description" content="Order home-cooked meals for diabetes, post-surgery, kidney and heart diets. A HealHome demo.">
+<meta name="theme-color" content="#5c0f33">
+<link rel="canonical" href="{{url}}app/">
+<meta property="og:title" content="Order a meal | HealHome">
+<meta property="og:description" content="Home-cooked meals for diabetes, kidney, heart and recovery diets.">
+<meta property="og:image" content="{{url}}assets/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/img/icon-180.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="preload" href="../assets/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/app.css?v={{v}}">
+</head>
+<body>
+<template id="marks"><span data-m="logo">{{logo-reversed}}</span><span data-m="dark">{{logo-one}}</span><span data-m="symbol">{{symbol}}</span><span data-m="symbol-light">{{symbol-reversed}}</span></template>
+<main id="hello" class="hello" hidden></main>
+<div id="app" class="app" hidden>
+  <aside id="side" class="side on-dark" aria-label="Main menu"></aside>
+  <div class="main">
+    <header id="top" class="bar"></header>
+    <main id="view" class="view"></main>
+    <footer class="end"><p>HealHome is a concept. Orders here are simulated, nobody is charged and no food is sent. Nutrition limits are general guides, so follow the plan from your doctor or dietitian.</p></footer>
+  </div>
+  <nav id="tabs" class="tabs" aria-label="Main"></nav>
+</div>
+<dialog id="dlg" class="dlg" aria-labelledby="dlgTitle"><div id="dlgBody"></div></dialog>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<noscript><p style="padding:40px">Ordering needs JavaScript. Please turn it on and reload this page.</p></noscript>
+<script type="module" src="../assets/js/app.js?v={{v}}"></script>
+</body>
+</html>

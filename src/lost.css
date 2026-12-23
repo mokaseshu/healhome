@@ -1,0 +1,8 @@
+body{min-height:100svh;display:grid;grid-template-rows:auto 1fr;background:radial-gradient(60% 70% at 30% 40%,var(--turmeric-lit),var(--turmeric) 70%);color:var(--beet)}
+.logo{padding:24px var(--pad);justify-self:start}
+.logo svg{height:36px;width:auto}
+main{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,6vw,110px);align-items:center;max-width:1300px;margin:0 auto;padding:10px var(--pad) 60px}
+main img{width:100%;height:auto;border-radius:50%;box-shadow:0 2vw 4vw rgba(92,40,0,.34)}
+h1{font-size:clamp(3rem,7.4vw,7rem);font-weight:700;font-stretch:86%;line-height:.92;letter-spacing:-.024em;text-wrap:balance}
+p{text-wrap:balance;margin:.8em 0 1.4em;font-size:clamp(1.2rem,1.7vw,1.6rem);font-weight:500;max-width:22em}
+@media (max-width:760px){main{grid-template-columns:1fr;align-content:center}main img{width:min(64vw,300px)}}

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>HealHome | Home is never far</title>
+<meta name="description" content="Meals for diabetes, kidney, heart and recovery diets, cooked in a home kitchen close to you and delivered in a steel tiffin.">
+<meta name="theme-color" content="#f7b718">
+<link rel="canonical" href="{{url}}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="HealHome | Home is never far">
+<meta property="og:description" content="Meals for diabetes, kidney, heart and recovery diets, cooked in a home kitchen close to you.">
+<meta property="og:url" content="{{url}}">
+<meta property="og:image" content="{{url}}assets/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="assets/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.classList.add(matchMedia('(prefers-reduced-motion:reduce)').matches?'calm':'js')</script>
+<link rel="stylesheet" href="assets/css/home.css?v={{v}}">
+</head>
+<body>
+<a class="skip" href="#plate">Skip to build a plate</a>
+<header class="top">
+  <a class="logo" href="./" aria-label="HealHome home">{{logo-one}}</a>
+  <nav class="links" aria-label="On this page">
+    <a href="#inside">Inside the tiffin</a>
+    <a href="#rooms">Where it goes</a>
+    <a href="#plate">Build a plate</a>
+    <a href="#kitchen">The kitchen</a>
+  </nav>
+  <a class="btn" href="app/">Order a meal</a>
+</header>
+
+<main>
+  <section class="tiffin" id="inside">
+    <div class="stage">
+      <h1 class="say"><span class="say-a"><i>Home is</i></span> <span class="say-b"><i>never far</i></span></h1>
+      <img class="poster" src="data:," data-src="assets/img/tiffin-open.webp" alt="" width="1000" height="1320">
+      <canvas class="gl" id="gl" role="img" aria-label="A steel tiffin box with a beetroot roof for a lid, lifted open to show green beans, cucumber and carrot above brown rice and palak dal"></canvas>
+      <div class="lead">
+        <p>Meals for diabetes, kidney, heart and recovery diets, cooked in a home kitchen close to you.</p>
+        <div class="cta">
+          <a class="text-link" href="#inside" data-go="look">Look inside</a>
+          <a class="btn big" href="app/">Order a meal</a>
+        </div>
+      </div>
+      <div class="note note-1">
+        <h2>Beans, cucumber, carrot.</h2>
+        <p>This is a diabetes lunch. The vegetables get a whole tier to themselves, because fibre slows the sugar down.</p>
+        <div class="reading"><b data-to="11">11</b><span>g of fibre</span><div class="gauge" style="--at:58%"><i data-v=".8"></i></div><small>8 g or more is the aim for one meal</small></div>
+      </div>
+      <div class="note note-2">
+        <h2>Brown rice and palak dal.</h2>
+        <p>The rice is weighed before it goes on the stove. Half a tier, every time.</p>
+        <div class="reading"><b data-to="50">50</b><span>g of carbs</span><div class="gauge" style="--at:84%"><i data-v=".7"></i></div><small>60 g is the limit for one meal</small></div>
+      </div>
+      <div class="note note-3">
+        <h2>Then the roof goes on.</h2>
+        <p>Latched in the kitchen at 12:10 pm. The next person to open it is you.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="rooms on-dark" id="rooms" aria-label="Where HealHome meals go">
+    <div class="stage">
+      {{rooms}}
+      <div class="wall" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section class="roll" id="dishes">
+    <h2><span>Twenty-two dishes.</span> <span>Not one tastes like a hospital.</span></h2>
+    <div class="swipe"><div class="lane">{{lane-a}}</div></div>
+    <div class="swipe"><div class="lane back">{{lane-b}}</div></div>
+  </section>
+
+  <section class="plate" id="plate">
+    <div class="plate-grid">
+      <div class="thali" id="thali"><img src="assets/img/thali.webp" alt="" width="1000" height="1000" loading="lazy"></div>
+      <div class="plate-text">
+        <h2>Build a plate. We keep count.</h2>
+        <p>Pick a diet, then tap dishes onto the thali. The limits are for one meal.</p>
+        <fieldset class="diets"><legend class="sr">Diet</legend>{{diets}}</fieldset>
+        <div class="meters" id="meters"></div>
+        <p class="verdict" id="verdict" role="status"></p>
+        <div class="plate-go"><a class="btn big" id="plateGo" href="app/#/order">Order this plate</a></div>
+      </div>
+      <div class="shelf" id="shelf" role="group" aria-label="Dishes for this diet"></div>
+    </div>
+  </section>
+
+  <section class="kitchen on-dark" id="kitchen">
+    <div class="cook">
+      <picture><source media="(max-width:760px)" srcset="assets/img/cook-m.webp"><img src="assets/img/cook.webp" alt="A cook in a turmeric sari ladles dal into a steel tiffin in her own kitchen" width="2200" height="1467" loading="lazy"></picture>
+      <h2>Someone nearby has already started cooking.</h2>
+    </div>
+    <div class="route">
+      <div>
+        <p>HealHome cooks work from their own kitchens. One pot is for one diet, and the salt goes on a scale before it goes in.</p>
+        <figure class="door"><picture><source media="(max-width:760px)" srcset="assets/img/door-m.webp"><img src="assets/img/door.webp" alt="A delivery rider hands a turmeric HealHome bag to a man at his front door" width="1600" height="1067" loading="lazy"></picture></figure>
+      </div>
+      <div class="times"><ol aria-label="One lunch, from the stove to the door">
+        <li><time datetime="11:20">11:20</time><p>Dal and rice go on the stove.</p></li>
+        <li><time datetime="11:50">11:50</time><p>Salt is weighed, then tasted.</p></li>
+        <li><time datetime="12:10">12:10</time><p>The roof goes on.</p></li>
+        <li><time datetime="12:15">12:15</time><p>The rider turns out of her lane.</p></li>
+        <li><time datetime="12:40">12:40</time><p>Someone knocks. Lunch is here.</p></li>
+      </ol><span class="mover" aria-hidden="true">{{symbol-reversed}}</span></div>
+    </div>
+  </section>
+
+  <section class="night on-dark" id="home">
+    <div class="stage">
+    <img src="assets/img/dusk-off.webp" alt="" width="2304" height="1296" loading="lazy">
+    <img class="lit" src="assets/img/dusk.webp" alt="A neighbourhood at dusk with one bright kitchen window full of steel tiffins" width="2304" height="1296" loading="lazy">
+    <div class="bye">
+      <h2 class="te" lang="te">ఇల్లు ఎప్పుడూ దగ్గరే</h2>
+      <p>Home is never far. Tell us the diet and where to bring it.</p>
+      <a class="btn big lit" href="app/">Order a meal</a>
+    </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot on-dark">
+  <div class="foot-in">
+    <a class="logo" href="./" aria-label="HealHome home">{{logo-reversed}}</a>
+    <div>
+      <small>HealHome is a concept. The cooks, distances, prices and nutrition numbers are samples, and orders placed here are simulated. Nobody is charged and no food is sent.</small>
+      <small>Meal limits are general guides. Follow the plan from your doctor or dietitian. The people, rooms and food in the photos were made with AI.</small>
+    </div>
+    <nav aria-label="Footer"><a href="app/">Order a meal</a><a href="app/#/orders">My orders</a><a href="app/#/messages">Messages</a></nav>
+  </div>
+</footer>
+<script type="module" src="assets/js/home.js?v={{v}}"></script>
+</body>
+</html>

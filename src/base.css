@@ -1,0 +1,37 @@
+@font-face{font-family:Anek;src:url(../fonts/anek-latin.woff2) format("woff2");font-weight:400 700;font-stretch:75% 100%;font-display:swap}
+@font-face{font-family:Anek;src:url(../fonts/anek-rupee.woff2) format("woff2");font-weight:400 700;font-stretch:75% 100%;font-display:swap;unicode-range:U+20B9}
+@font-face{font-family:"Anek Telugu";src:url(../fonts/anek-telugu.woff2) format("woff2");font-weight:400 700;font-display:swap;unicode-range:U+0C00-0C7F,U+200C-200D}
+:root{
+  --turmeric:#f7b718;--turmeric-lit:#ffc83a;--turmeric-deep:#eca70b;
+  --beet:#5c0f33;--beet-dark:#410923;--beet-night:#2a0517;
+  --rice:#fffdf7;--rice-dim:#f5efe0;--leaf:#2c7a4b;--steel:#dfe5e6;
+  --ink:#3a0a21;--soft:#74475c;--line:rgba(92,15,51,.16);
+  --ease:cubic-bezier(.16,1,.3,1);
+  --pad:clamp(20px,4.6vw,80px)
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body,h1,h2,h3,p,ul,ol,dl,dd,figure,fieldset{margin:0;padding:0}
+ul,ol{list-style:none}
+fieldset{border:0;min-width:0}
+body{font-family:Anek,"Anek Telugu",system-ui,sans-serif;font-size:1.125rem;line-height:1.5;font-weight:400;color:var(--ink);background:var(--rice);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+img,svg,canvas{display:block;max-width:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--beet);outline-offset:4px;border-radius:6px}
+.on-dark :focus-visible,.on-dark:focus-visible{outline-color:var(--turmeric)}
+.te{font-family:"Anek Telugu",Anek,sans-serif}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:fixed;left:16px;top:-80px;z-index:100;background:var(--beet);color:var(--rice);padding:12px 18px;border-radius:6px 6px 16px 16px}
+.skip:focus{top:16px}
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.55em;min-height:54px;margin-top:9px;padding:3px 1.55em 0;border:0;border-radius:4px 4px 20px 20px;background:var(--b,var(--beet));color:var(--f,var(--rice));font-weight:600;font-size:1.125rem;line-height:1.1;text-align:center;text-decoration:none;transition:transform .3s var(--ease),background-color .2s}
+.btn::before{content:"";position:absolute;left:-3px;right:-3px;top:-9px;height:7px;border-radius:7px 7px 2px 2px;background:inherit;transform-origin:6% 100%;transition:transform .45s var(--ease)}
+.btn:active{transform:translateY(2px)}
+.btn:active::before{transform:translateY(2px)}
+.btn.big{min-height:62px;font-size:1.25rem;border-radius:4px 4px 24px 24px}
+.btn.lit{--b:var(--turmeric);--f:var(--beet)}
+@media (hover:hover){.btn:hover::before{transform:translateY(-6px) rotate(-2.4deg)}}
+.sign{width:1.2em;height:1.2em;flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
