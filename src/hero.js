@@ -342,16 +342,20 @@ export function startTiffin({ gsap, ScrollTrigger, calm, fine }) {
     rig.render(view, drift(t, dt, H, W, zoom), plumes(t));
   };
 
+  const seenCost = [];
   const tune = () => {
     const keep = { ...intro };
     Object.assign(intro, { up: 1, lid: 1, cam: 1, out: 1 });
     const cost = () => {
-      frame(1);
-      rig.finish();
-      const from = performance.now();
-      for (let i = 1; i < 4; i++) frame(1 + i / 60);
-      rig.finish();
-      return (performance.now() - from) / 3;
+      let best = Infinity;
+      for (let r = 0; r < 6 && best > 11; r++) {
+        const from = performance.now();
+        for (let i = 0; i < 2; i++) frame(1 + (r * 2 + i) / 60);
+        rig.finish();
+        best = Math.min(best, (performance.now() - from) / 2);
+      }
+      seenCost.push([rig.dpr, +best.toFixed(1)]);
+      return best;
     };
     for (const next of [1.35, 1]) {
       if (rig.dpr <= next || cost() < 11) break;
@@ -371,6 +375,7 @@ export function startTiffin({ gsap, ScrollTrigger, calm, fine }) {
     slow.list = [];
     if (slow.bad < 2) return;
     rig.dpr = 1;
+    seenCost.push('late');
     size();
   };
 
@@ -454,5 +459,5 @@ export function startTiffin({ gsap, ScrollTrigger, calm, fine }) {
   }
 
   boot();
-  window.__tiffin = { s, intro, kit, frame: (t) => rig && frame(t), ready: () => !!rig };
+  window.__tiffin = { s, intro, kit, seenCost, frame: (t) => rig && frame(t), ready: () => !!rig };
 }
