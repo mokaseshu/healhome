@@ -359,6 +359,8 @@ export async function createRig(canvas, { base, small, dpr }) {
     steam(puffs.top);
     bits.filter((b) => b.z >= -60).sort((a, b) => a.z - b.z).forEach(bit);
   };
+  const dot = new Uint8Array(4);
+  rig.finish = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, dot);
   rig.D0 = D0;
   rig.tilt = TILT;
   return rig;

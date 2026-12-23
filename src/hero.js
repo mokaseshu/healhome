@@ -342,18 +342,35 @@ export function startTiffin({ gsap, ScrollTrigger, calm, fine }) {
     rig.render(view, drift(t, dt, H, W, zoom), plumes(t));
   };
 
-  const slow = { list: [], bad: 0, step: 0 };
+  const tune = () => {
+    const keep = { ...intro };
+    Object.assign(intro, { up: 1, lid: 1, cam: 1, out: 1 });
+    const cost = () => {
+      frame(1);
+      rig.finish();
+      const from = performance.now();
+      for (let i = 1; i < 4; i++) frame(1 + i / 60);
+      rig.finish();
+      return (performance.now() - from) / 3;
+    };
+    for (const next of [1.35, 1]) {
+      if (rig.dpr <= next || cost() < 11) break;
+      rig.dpr = next;
+      size();
+    }
+    Object.assign(intro, keep);
+    kit.forEach((p) => Object.assign(p, { lx: null, ly: null }));
+  };
+
+  const slow = { list: [], bad: 0 };
   const watch = (dt) => {
-    if (slow.step > 1 || dt > 250 || !document.hasFocus()) return;
+    if (slow.bad > 1 || dt > 250 || rig.dpr <= 1 || !document.hasFocus()) return;
     slow.list.push(dt);
-    if (slow.list.length < 50) return;
-    const typical = slow.list.sort((a, b) => a - b)[25];
+    if (slow.list.length < 40) return;
+    slow.bad = slow.list.sort((a, b) => a - b)[20] > 45 ? slow.bad + 1 : 0;
     slow.list = [];
-    slow.bad = typical > 23 ? slow.bad + 1 : 0;
     if (slow.bad < 2) return;
-    slow.bad = 0;
-    slow.step++;
-    rig.dpr = slow.step === 1 ? Math.min(1.35, rig.dpr) : 1;
+    rig.dpr = 1;
     size();
   };
 
@@ -386,6 +403,7 @@ export function startTiffin({ gsap, ScrollTrigger, calm, fine }) {
     clearTimeout(wait);
     size();
     addEventListener('resize', size);
+    if (!calm) tune();
     if (late) Object.assign(intro, { up: 1, lid: 1, cam: 1, out: 1 });
     frame(calm ? 0 : gsap.ticker.time);
     canvas.classList.add('on');
