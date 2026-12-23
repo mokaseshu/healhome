@@ -1,3 +1,5 @@
+import { TALL as TALL_QUERY } from './phone.js';
+
 const $ = (s, r = document) => r.querySelector(s);
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
@@ -18,25 +20,30 @@ export function startTiffin({ gsap, ScrollTrigger, calm, fine }) {
   const stage = $('.tiffin .stage');
   const canvas = $('.gl');
   const poster = $('.poster');
-  const wide = matchMedia('(min-width: 761px) and (min-aspect-ratio: 1/1)');
+  const tall = matchMedia(TALL_QUERY);
   const lead = $('.lead');
-  const tallest = { units: TALL.top.units, y: TALL.top.y, lowY: TALL.low.y, lowUnits: TALL.low.units };
   const fit = () => {
     stage.style.setProperty('--lead', lead.offsetHeight + 'px');
-    if (wide.matches) return;
-    const H = stage.offsetHeight;
+    if (!tall.matches) return;
+    const H = calm ? canvas.clientHeight : stage.offsetHeight;
     const W = stage.offsetWidth;
     const [a, b] = ['.say-a', '.say-b'].map((q) => $(q));
     const top = a.offsetTop + a.offsetHeight * 0.94;
     const end = b.offsetTop + b.offsetHeight * 0.02;
     const units = Math.max((4.37 * H) / (end - top), (2.5 * H) / (0.68 * W));
     Object.assign(TALL.hero, { units, y: (top + end) / 2 / H - 0.5 + 0.01 });
-    const short = clamp((780 - H) / 780, 0, 0.3);
-    Object.assign(TALL.top, { units: tallest.units + short * 5, y: tallest.y - short * 0.28 });
-    Object.assign(TALL.low, { units: tallest.lowUnits + short * 3, y: tallest.lowY - short * 0.16 });
+    if (calm) return;
+    const frameTo = (pose, note, up, down, sky, most) => {
+      const floor = $(note).offsetTop - 18;
+      const px = Math.min((floor * (1 - sky)) / (up + down), most * W);
+      Object.assign(pose, { units: H / px, y: (floor - down * px) / H - 0.5 });
+    };
+    frameTo(TALL.top, '.note-1', 1.12, 2.42, 0.17, 0.4);
+    frameTo(TALL.low, '.note-2', 0.7, 1.42, 0.4, 0.4);
+    frameTo(TALL.shut, '.note-3', 2.3, 1.55, 0.08, 0.4);
   };
   fit();
-  const s = { ...(wide.matches ? WIDE : TALL).hero };
+  const s = { ...(tall.matches ? TALL : WIDE).hero };
   const intro = { drop: 1, open: 0 };
   const hand = { x: 0, y: 0, tx: 0, ty: 0, spin: 0, v: 0, held: false };
   let box = null;
@@ -79,8 +86,8 @@ export function startTiffin({ gsap, ScrollTrigger, calm, fine }) {
         if (f) tl.fromTo(f[0], { v: 0 }, { v: 1, duration: 1, ease: 'power2.out', onUpdate: f[1] }, at + 0.15);
         if (until) tl.to(sel, { autoAlpha: 0, y: -50, duration: 0.55, ease: 'power2.in' }, until);
       };
-      tl.to('.say-a i', { [side ? 'x' : 'y']: () => (side ? -innerWidth * 0.5 : -innerHeight * 0.3), autoAlpha: 0, duration: 1.3, ease: 'power2.in' }, 0);
-      tl.to('.say-b i', { [side ? 'x' : 'y']: () => (side ? innerWidth * 0.55 : innerHeight * 0.4), autoAlpha: 0, duration: 1.3, ease: 'power2.in' }, 0);
+      tl.to('.say-a i', { [side ? 'x' : 'y']: () => (side ? -innerWidth * 0.5 : -innerHeight * 0.3), opacity: 0, duration: 1.3, ease: 'power2.in' }, 0);
+      tl.to('.say-b i', { [side ? 'x' : 'y']: () => (side ? innerWidth * 0.55 : innerHeight * 0.4), opacity: 0, duration: 1.3, ease: 'power2.in' }, 0);
       tl.to('.lead', { autoAlpha: 0, y: 40, duration: 0.7, ease: 'power2.in' }, 0);
       cam(P.top, 0.15, 1.9);
       say('.note-1', 1.55, 3.35);
@@ -95,10 +102,9 @@ export function startTiffin({ gsap, ScrollTrigger, calm, fine }) {
       mm?.revert();
       fit();
       mm = gsap.matchMedia();
-      mm.add('(min-width: 761px) and (min-aspect-ratio: 1/1)', () => script(WIDE, true));
-      mm.add('(max-width: 760px), (max-aspect-ratio: 1/1)', () => {
+      mm.add({ tall: TALL_QUERY, any: 'all' }, ({ conditions }) => {
         fit();
-        script(TALL, false);
+        script(conditions.tall ? TALL : WIDE, !conditions.tall);
       });
     };
     setup();
@@ -107,7 +113,7 @@ export function startTiffin({ gsap, ScrollTrigger, calm, fine }) {
   } else {
     document.fonts?.ready.then(() => {
       fit();
-      Object.assign(s, (wide.matches ? WIDE : TALL).hero);
+      Object.assign(s, (tall.matches ? TALL : WIDE).hero);
       box && frame(0);
     });
     document.querySelectorAll('.note').forEach((n) => {
@@ -171,7 +177,7 @@ export function startTiffin({ gsap, ScrollTrigger, calm, fine }) {
     const wait = setTimeout(showPoster, 3500);
     try {
       const { createTiffin } = await import('./tiffin.js');
-      box = await createTiffin(canvas, { base: 'assets/tex/', dpr: Math.min(devicePixelRatio || 1, wide.matches ? 2 : 1.75), lite: !wide.matches });
+      box = await createTiffin(canvas, { base: 'assets/tex/', dpr: Math.min(devicePixelRatio || 1, tall.matches ? 1.75 : 2), lite: tall.matches });
     } catch {
       clearTimeout(wait);
       showPoster();

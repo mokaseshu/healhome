@@ -18,9 +18,11 @@
 <link rel="icon" href="assets/img/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/img/icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="HealHome">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="preload" href="assets/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.classList.add(matchMedia('(prefers-reduced-motion:reduce)').matches?'calm':'js')</script>
-<link rel="stylesheet" href="assets/css/home.css?v=2612231150">
+<link rel="stylesheet" href="assets/css/home.css?v=2612231216">
 </head>
 <body>
 <a class="skip" href="#plate">Skip to build a plate</a>
@@ -32,6 +34,8 @@
     <a href="#plate">Build a plate</a>
     <a href="#kitchen">The kitchen</a>
   </nav>
+  <a class="mine" href="app/#/orders">My orders</a>
+  <button class="burger" type="button" data-menu aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 9.500 12 4.500l8.500 5M5 14.200h14M5 19h14"/></svg>Menu</button>
   <a class="btn" href="app/">Order a meal</a>
 </header>
 
@@ -67,8 +71,11 @@
 
   <section class="rooms on-dark" id="rooms" aria-label="Where HealHome meals go">
     <div class="stage">
+      <div class="swap" id="swap">
+        <i class="stop"></i><i class="stop"></i><i class="stop"></i><i class="stop"></i>
+        <div class="deck">
       <article class="room r1">
-        <picture><source media="(max-width:760px),(max-aspect-ratio:1/1)" srcset="assets/img/room/hospital-p.webp"><source media="(max-width:1300px)" srcset="assets/img/room/hospital-m.webp"><img src="assets/img/room/hospital.webp" alt="A man in a blue hospital gown smiles down at a steel plate of rice, dal and green beans" width="2300" height="1267" loading="lazy" decoding="async"></picture>
+        <picture><source media="(max-aspect-ratio:1/1),(max-width:760px) and (min-height:481px)" srcset="assets/img/room/hospital-p.webp"><source media="(max-width:1300px)" srcset="assets/img/room/hospital-m.webp"><img src="assets/img/room/hospital.webp" alt="A man in a blue hospital gown smiles down at a steel plate of rice, dal and green beans" width="2300" height="1267" loading="lazy" decoding="async"></picture>
         <div class="cap">
           <h2>Same table. Different rooms.</h2>
           <div><h3>Hospital ward, Hyderabad</h3><p>Day four after surgery.</p>
@@ -77,7 +84,7 @@
         </div>
       </article>
       <article class="room r2">
-        <picture><source media="(max-width:760px),(max-aspect-ratio:1/1)" srcset="assets/img/room/hostel-p.webp"><source media="(max-width:1300px)" srcset="assets/img/room/hostel-m.webp"><img src="assets/img/room/hostel.webp" alt="A young woman in a green kurta eats at her desk as the sun sets over the city" width="2300" height="1267" loading="lazy" decoding="async"></picture>
+        <picture><source media="(max-aspect-ratio:1/1),(max-width:760px) and (min-height:481px)" srcset="assets/img/room/hostel-p.webp"><source media="(max-width:1300px)" srcset="assets/img/room/hostel-m.webp"><img src="assets/img/room/hostel.webp" alt="A young woman in a green kurta eats at her desk as the sun sets over the city" width="2300" height="1267" loading="lazy" decoding="async"></picture>
         <div class="cap">
           <p class="h2" aria-hidden="true">Same table. Different rooms.</p>
           <div><h3>Hostel room, Bengaluru</h3><p>First job, kidney diet.</p>
@@ -86,7 +93,7 @@
         </div>
       </article>
       <article class="room r3">
-        <picture><source media="(max-width:760px),(max-aspect-ratio:1/1)" srcset="assets/img/room/elder-p.webp"><source media="(max-width:1300px)" srcset="assets/img/room/elder-m.webp"><img src="assets/img/room/elder.webp" alt="A grey-haired woman in a beetroot sari eats at her table beside a steel tiffin" width="2300" height="1267" loading="lazy" decoding="async"></picture>
+        <picture><source media="(max-aspect-ratio:1/1),(max-width:760px) and (min-height:481px)" srcset="assets/img/room/elder-p.webp"><source media="(max-width:1300px)" srcset="assets/img/room/elder-m.webp"><img src="assets/img/room/elder.webp" alt="A grey-haired woman in a beetroot sari eats at her table beside a steel tiffin" width="2300" height="1267" loading="lazy" decoding="async"></picture>
         <div class="cap">
           <p class="h2" aria-hidden="true">Same table. Different rooms.</p>
           <div><h3>Her own house, Vijayawada</h3><p>Living alone with diabetes.</p>
@@ -95,7 +102,7 @@
         </div>
       </article>
       <article class="room r4">
-        <picture><source media="(max-width:760px),(max-aspect-ratio:1/1)" srcset="assets/img/room/office-p.webp"><source media="(max-width:1300px)" srcset="assets/img/room/office-m.webp"><img src="assets/img/room/office.webp" alt="A man in a white shirt eats at his office desk with city lights behind him" width="2300" height="1267" loading="lazy" decoding="async"></picture>
+        <picture><source media="(max-aspect-ratio:1/1),(max-width:760px) and (min-height:481px)" srcset="assets/img/room/office-p.webp"><source media="(max-width:1300px)" srcset="assets/img/room/office-m.webp"><img src="assets/img/room/office.webp" alt="A man in a white shirt eats at his office desk with city lights behind him" width="2300" height="1267" loading="lazy" decoding="async"></picture>
         <div class="cap">
           <p class="h2" aria-hidden="true">Same table. Different rooms.</p>
           <div><h3>Office, Chennai</h3><p>Night shift, heart diet.</p>
@@ -104,6 +111,9 @@
         </div>
       </article>
       <div class="wall" aria-hidden="true"></div>
+        </div>
+      </div>
+      <div class="hops" id="hops" role="group" aria-label="Choose a room"><button type="button" aria-pressed="true">Hospital</button><button type="button" aria-pressed="false">Hostel</button><button type="button" aria-pressed="false">Her house</button><button type="button" aria-pressed="false">Office</button></div>
     </div>
   </section>
 
@@ -122,7 +132,7 @@
         <fieldset class="diets"><legend class="sr">Diet</legend><label><input type="radio" name="diet" value="diabetes" checked><svg class="" viewBox="20 8 60 86" aria-hidden="true"><path d="M50 8C68 34 80 48 80 64a30 30 0 0 1-60 0c0-16 12-30 30-56z"/></svg><span>Diabetes</span></label><label><input type="radio" name="diet" value="post"><svg class="" viewBox="13 7 74 86" aria-hidden="true"><g transform="rotate(-45 50 50)"><rect x="4" y="32" width="92" height="36" rx="18"/><g fill="currentColor"><path d="M31 32h4v36h-4zM65 32h4v36h-4z"/><circle cx="43.5" cy="43.5" r="3.6"/><circle cx="56.5" cy="43.5" r="3.6"/><circle cx="43.5" cy="56.5" r="3.6"/><circle cx="56.5" cy="56.5" r="3.6"/></g></g></svg><span>Post surgery</span></label><label><input type="radio" name="diet" value="kidney"><svg class="" viewBox="24 7 56 86" aria-hidden="true"><path transform="translate(-11)" d="M54 8C78 6 92 28 90 52 88 78 72 94 54 92 38 90 32 74 42 64 52 55 52 47 42 38 30 26 36 9 54 8z"/></svg><span>Kidney diet</span></label><label><input type="radio" name="diet" value="heart"><svg class="" viewBox="8 10 84 82" aria-hidden="true"><path d="M50 88C18 66 8 50 8 35a21 21 0 0 1 42-7 21 21 0 0 1 42 7c0 15-10 31-42 53z"/></svg><span>Heart patient</span></label></fieldset>
         <div class="meters" id="meters"></div>
         <p class="verdict" id="verdict" role="status"></p>
-        <div class="plate-go"><a class="btn big" id="plateGo" href="app/#/order">Order this plate</a></div>
+        <div class="plate-go"><a class="btn big" id="plateGo" href="app/#/tray">Order this plate</a></div>
       </div>
       <div class="shelf" id="shelf" role="group" aria-label="Dishes for this diet"></div>
     </div>
@@ -130,13 +140,13 @@
 
   <section class="kitchen on-dark" id="kitchen">
     <div class="cook">
-      <picture><source media="(max-width:760px)" srcset="assets/img/cook-m.webp"><img src="assets/img/cook.webp" alt="A cook in a turmeric sari ladles dal into a steel tiffin in her own kitchen" width="2200" height="1467" loading="lazy"></picture>
+      <picture><source media="(max-aspect-ratio:1/1),(max-width:760px)" srcset="assets/img/cook-m.webp"><img src="assets/img/cook.webp" alt="A cook in a turmeric sari ladles dal into a steel tiffin in her own kitchen" width="2200" height="1467" loading="lazy"></picture>
       <h2>Someone nearby has already started cooking.</h2>
     </div>
     <div class="route">
       <div>
         <p>HealHome cooks work from their own kitchens. One pot is for one diet, and the salt goes on a scale before it goes in.</p>
-        <figure class="door"><picture><source media="(max-width:760px)" srcset="assets/img/door-m.webp"><img src="assets/img/door.webp" alt="A delivery rider hands a turmeric HealHome bag to a man at his front door" width="1600" height="1067" loading="lazy"></picture></figure>
+        <figure class="door"><picture><source media="(max-aspect-ratio:1/1),(max-width:760px)" srcset="assets/img/door-m.webp"><img src="assets/img/door.webp" alt="A delivery rider hands a turmeric HealHome bag to a man at his front door" width="1600" height="1067" loading="lazy"></picture></figure>
       </div>
       <div class="times"><ol aria-label="One lunch, from the stove to the door">
         <li><time datetime="11:20">11:20</time><p>Dal and rice go on the stove.</p></li>
@@ -171,6 +181,26 @@
     <nav aria-label="Footer"><a href="app/">Order a meal</a><a href="app/#/orders">My orders</a><a href="app/#/messages">Messages</a></nav>
   </div>
 </footer>
-<script type="module" src="assets/js/home.js?v=2612231150"></script>
+<nav class="dock on-dark" aria-label="Quick actions">
+  <button class="dock-btn" type="button" data-menu aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 9.500 12 4.500l8.500 5M5 14.200h14M5 19h14"/></svg>Menu</button>
+  <a class="btn lit" id="dockGo" href="app/">Order a meal</a>
+</nav>
+<dialog class="sheet" id="menu" aria-label="Menu">
+  <svg class="roof" viewBox="0 0 100 14" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0 100 14H0z"/></svg>
+  <div class="walls">
+    <nav aria-label="Sections">
+      <a href="#inside">Inside the tiffin</a>
+      <a href="#rooms">Where it goes</a>
+      <a href="#plate">Build a plate</a>
+      <a href="#kitchen">The kitchen</a>
+    </nav>
+    <div class="rowed"><a href="app/#/orders">My orders</a><a href="app/#/messages">Messages</a></div>
+  </div>
+  <div class="floor on-dark">
+    <button class="dock-btn" type="button" data-shut><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Close</button>
+    <a class="btn lit" href="app/">Order a meal</a>
+  </div>
+</dialog>
+<script type="module" src="assets/js/home.js?v=2612231216"></script>
 </body>
 </html>

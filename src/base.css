@@ -20,6 +20,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 a{color:inherit}
 [hidden]{display:none!important}
+@media (hover:none){html:has(dialog[open]){overflow:hidden}}
 :focus-visible{outline:3px solid var(--beet);outline-offset:4px;border-radius:6px}
 .on-dark :focus-visible,.on-dark:focus-visible{outline-color:var(--turmeric)}
 .te{font-family:"Anek Telugu",Anek,sans-serif}
@@ -34,4 +35,5 @@ a{color:inherit}
 .btn.lit{--b:var(--turmeric);--f:var(--beet)}
 @media (hover:hover){.btn:hover::before{transform:translateY(-6px) rotate(-2.4deg)}}
 .sign{width:1.2em;height:1.2em;flex:none}
+.ic{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}

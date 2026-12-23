@@ -3,6 +3,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { startTiffin } from './hero.js';
 import { startPlate } from './plate.js';
+import { TALL, startMenu, swipeRooms, swipeLanes } from './phone.js';
 
 gsap.registerPlugin(ScrollTrigger);
 ScrollTrigger.config({ ignoreMobileResize: true });
@@ -22,14 +23,16 @@ if (fine && !calm) {
 
 const goTo = (y) => (lenis ? lenis.scrollTo(y, { duration: 1.5 }) : window.scrollTo({ top: y, behavior: calm ? 'auto' : 'smooth' }));
 const topOf = (el) => el.getBoundingClientRect().top + scrollY;
+const shutMenu = startMenu();
 
 $$('a[href^="#"]').forEach((a) =>
   a.addEventListener('click', (e) => {
     const el = $(a.getAttribute('href'));
     if (!el) return;
     e.preventDefault();
+    shutMenu();
     const inside = el.id === 'inside';
-    goTo(inside ? (calm ? topOf($('.note-1')) - 90 : topOf(el) + (el.offsetHeight - innerHeight) * 0.27) : topOf(el));
+    requestAnimationFrame(() => goTo(inside ? (calm ? topOf($('.note-1')) - 90 : topOf(el) + (el.offsetHeight - innerHeight) * 0.27) : topOf(el)));
     history.replaceState(null, '', a.getAttribute('href'));
     if (a.classList.contains('skip')) {
       el.tabIndex = -1;
@@ -55,19 +58,19 @@ onScroll();
 startTiffin({ gsap, ScrollTrigger, calm, fine });
 startPlate({ calm });
 
-if (!calm) {
-  const rooms = $$('.room');
+const wipeRooms = () => {
   const walk = gsap.timeline({ defaults: { ease: 'power1.inOut' }, scrollTrigger: { trigger: '.rooms', start: 'top top', end: 'bottom bottom', scrub: 0.35 } });
-  rooms.forEach((r, i) => {
-    const at = i ? 0.4 + (i - 1) * 1.45 : -0.5;
-    if (i) {
-      walk.fromTo(r, { clipPath: 'inset(0% 0% 0% 100%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1 }, at);
-      walk.fromTo('.wall', { x: () => innerWidth + 24 }, { x: -24, duration: 1, immediateRender: i === 1 }, at);
-      walk.fromTo($$('.far i', r), { scaleX: 0, transformOrigin: '0 50%' }, { scaleX: 1, duration: 0.5, ease: 'power2.out', stagger: 0.12 }, at + 0.62);
-    }
+  $$('.room').forEach((r, i) => {
+    if (!i) return;
+    const at = 0.4 + (i - 1) * 1.45;
+    walk.fromTo(r, { clipPath: 'inset(0% 0% 0% 100%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1 }, at);
+    walk.fromTo('.wall', { x: () => innerWidth + 24 }, { x: -24, duration: 1, immediateRender: i === 1 }, at);
+    walk.fromTo($$('.far i', r), { scaleX: 0, transformOrigin: '0 50%' }, { scaleX: 1, duration: 0.5, ease: 'power2.out', stagger: 0.12 }, at + 0.62);
   });
   walk.to({}, { duration: 0.6 });
+};
 
+const rollLanes = () => {
   $$('.swipe').forEach((s) => s.classList.add('moves'));
   $$('.lane').forEach((lane) => {
     const back = lane.classList.contains('back');
@@ -86,7 +89,16 @@ if (!calm) {
       }
     });
   });
+  return () => $$('.swipe').forEach((s) => s.classList.remove('moves'));
+};
 
+const either = { tall: TALL, any: 'all' };
+gsap.matchMedia().add(either, ({ conditions: { tall } }) => {
+  const undo = tall ? [swipeRooms({ gsap, ScrollTrigger, calm }), calm || swipeLanes({ gsap })] : calm ? [] : [wipeRooms(), rollLanes()];
+  return () => undo.forEach((f) => typeof f === 'function' && f());
+});
+
+if (!calm) {
   gsap.fromTo('.cook img', { yPercent: -4 }, { yPercent: 4, ease: 'none', scrollTrigger: { trigger: '.cook', start: 'top bottom', end: 'bottom top', scrub: true } });
 
   const times = $('.times');
@@ -118,19 +130,19 @@ const aim = () => {
 };
 let reach = aim();
 addEventListener('resize', () => (reach = aim()));
+const light = (v) => {
+  const near = Math.min(1, v / 0.2) * night.offsetHeight * 0.17;
+  const far = Math.min(1, Math.max(0, (v - 0.36) / 0.52));
+  night.style.setProperty('--r', near + far * far * (3 - 2 * far) * reach + 'px');
+};
 if (!calm)
-  gsap.fromTo({ v: 0 }, { v: 0 }, {
-    v: 1,
-    ease: 'none',
-    scrollTrigger: { trigger: '.night', start: 'top 30%', end: 'bottom bottom', scrub: 0.5 },
-    onUpdate() {
-      const v = this.targets()[0].v;
-      const near = Math.min(1, v / 0.2) * night.offsetHeight * 0.17;
-      const far = Math.min(1, Math.max(0, (v - 0.36) / 0.52));
-      night.style.setProperty('--r', near + far * far * (3 - 2 * far) * reach + 'px');
-    }
+  gsap.matchMedia().add(either, ({ conditions: { tall } }) => {
+    const o = { v: 0 };
+    const onUpdate = () => light(o.v);
+    light(0);
+    if (tall) gsap.to(o, { v: 1, duration: 3.2, ease: 'none', onUpdate, scrollTrigger: { trigger: '.night', start: 'top 40%', once: true } });
+    else gsap.to(o, { v: 1, ease: 'none', onUpdate, scrollTrigger: { trigger: '.night', start: 'top 30%', end: 'bottom bottom', scrub: 0.5 } });
   });
-if (!calm) night.style.setProperty('--r', '0px');
 
 document.fonts?.ready.then(() => ScrollTrigger.refresh());
 addEventListener('load', () => {

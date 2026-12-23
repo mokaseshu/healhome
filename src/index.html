@@ -18,6 +18,8 @@
 <link rel="icon" href="assets/img/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/img/icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="HealHome">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="preload" href="assets/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.classList.add(matchMedia('(prefers-reduced-motion:reduce)').matches?'calm':'js')</script>
 <link rel="stylesheet" href="assets/css/home.css?v={{v}}">
@@ -32,6 +34,8 @@
     <a href="#plate">Build a plate</a>
     <a href="#kitchen">The kitchen</a>
   </nav>
+  <a class="mine" href="app/#/orders">My orders</a>
+  <button class="burger" type="button" data-menu aria-haspopup="dialog">{{burger}}Menu</button>
   <a class="btn" href="app/">Order a meal</a>
 </header>
 
@@ -67,8 +71,14 @@
 
   <section class="rooms on-dark" id="rooms" aria-label="Where HealHome meals go">
     <div class="stage">
+      <div class="swap" id="swap">
+        <i class="stop"></i><i class="stop"></i><i class="stop"></i><i class="stop"></i>
+        <div class="deck">
       {{rooms}}
       <div class="wall" aria-hidden="true"></div>
+        </div>
+      </div>
+      <div class="hops" id="hops" role="group" aria-label="Choose a room">{{hops}}</div>
     </div>
   </section>
 
@@ -87,7 +97,7 @@
         <fieldset class="diets"><legend class="sr">Diet</legend>{{diets}}</fieldset>
         <div class="meters" id="meters"></div>
         <p class="verdict" id="verdict" role="status"></p>
-        <div class="plate-go"><a class="btn big" id="plateGo" href="app/#/order">Order this plate</a></div>
+        <div class="plate-go"><a class="btn big" id="plateGo" href="app/#/tray">Order this plate</a></div>
       </div>
       <div class="shelf" id="shelf" role="group" aria-label="Dishes for this diet"></div>
     </div>
@@ -95,13 +105,13 @@
 
   <section class="kitchen on-dark" id="kitchen">
     <div class="cook">
-      <picture><source media="(max-width:760px)" srcset="assets/img/cook-m.webp"><img src="assets/img/cook.webp" alt="A cook in a turmeric sari ladles dal into a steel tiffin in her own kitchen" width="2200" height="1467" loading="lazy"></picture>
+      <picture><source media="(max-aspect-ratio:1/1),(max-width:760px)" srcset="assets/img/cook-m.webp"><img src="assets/img/cook.webp" alt="A cook in a turmeric sari ladles dal into a steel tiffin in her own kitchen" width="2200" height="1467" loading="lazy"></picture>
       <h2>Someone nearby has already started cooking.</h2>
     </div>
     <div class="route">
       <div>
         <p>HealHome cooks work from their own kitchens. One pot is for one diet, and the salt goes on a scale before it goes in.</p>
-        <figure class="door"><picture><source media="(max-width:760px)" srcset="assets/img/door-m.webp"><img src="assets/img/door.webp" alt="A delivery rider hands a turmeric HealHome bag to a man at his front door" width="1600" height="1067" loading="lazy"></picture></figure>
+        <figure class="door"><picture><source media="(max-aspect-ratio:1/1),(max-width:760px)" srcset="assets/img/door-m.webp"><img src="assets/img/door.webp" alt="A delivery rider hands a turmeric HealHome bag to a man at his front door" width="1600" height="1067" loading="lazy"></picture></figure>
       </div>
       <div class="times"><ol aria-label="One lunch, from the stove to the door">
         <li><time datetime="11:20">11:20</time><p>Dal and rice go on the stove.</p></li>
@@ -136,6 +146,26 @@
     <nav aria-label="Footer"><a href="app/">Order a meal</a><a href="app/#/orders">My orders</a><a href="app/#/messages">Messages</a></nav>
   </div>
 </footer>
+<nav class="dock on-dark" aria-label="Quick actions">
+  <button class="dock-btn" type="button" data-menu aria-haspopup="dialog">{{burger}}Menu</button>
+  <a class="btn lit" id="dockGo" href="app/">Order a meal</a>
+</nav>
+<dialog class="sheet" id="menu" aria-label="Menu">
+  <svg class="roof" viewBox="0 0 100 14" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0 100 14H0z"/></svg>
+  <div class="walls">
+    <nav aria-label="Sections">
+      <a href="#inside">Inside the tiffin</a>
+      <a href="#rooms">Where it goes</a>
+      <a href="#plate">Build a plate</a>
+      <a href="#kitchen">The kitchen</a>
+    </nav>
+    <div class="rowed"><a href="app/#/orders">My orders</a><a href="app/#/messages">Messages</a></div>
+  </div>
+  <div class="floor on-dark">
+    <button class="dock-btn" type="button" data-shut><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Close</button>
+    <a class="btn lit" href="app/">Order a meal</a>
+  </div>
+</dialog>
 <script type="module" src="assets/js/home.js?v={{v}}"></script>
 </body>
 </html>

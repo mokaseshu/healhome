@@ -1,5 +1,6 @@
 import { COND, DISHES, BY_ID, KEY, sign, money, readPlate } from '../data.js';
 import { morph } from './morph.js';
+import { pullDown } from '../phone.js';
 
 const STEP = 25000;
 const STAGES = ['Placed', 'Cooking', 'On the way', 'Delivered'];
@@ -33,7 +34,6 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 const ic = (n) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
 const mark = (n) => $(`#marks`).content.querySelector(`[data-m="${n}"]`).innerHTML;
 const pic = (id, c = '') => `<img class="${c}" src="../assets/img/dish/${id}.webp" alt="" width="480" height="480" decoding="async">`;
-const quiet = matchMedia('(prefers-reduced-motion: reduce)');
 const slim = matchMedia('(max-width: 900px)');
 
 const blank = () => ({ user: '', condition: 'diabetes', location: '', cart: {}, orders: [], threads: {}, notices: [], active: null });
@@ -141,8 +141,8 @@ const stepper = (d) => {
 };
 const dish = (d) => `<article class="dish" data-k="${d.id}">
     <button class="dish-pic" data-act="peek" data-id="${d.id}" aria-label="${esc(d.name)}, full details">${pic(d.id)}</button>
-    <div class="dish-body"><h3>${esc(d.name)}</h3><p>${esc(d.desc)}</p><p class="meta">${d.mins} min, ${d.kcal} kcal</p>${facts(d)}${fitText(d)}</div>
-    <div class="dish-buy"><strong>${money(d.price)}</strong>${stepper(d)}</div>
+    <div class="dish-body"><h3>${esc(d.name)}</h3><p>${esc(d.desc)}</p><p class="meta">${d.mins} min, ${d.kcal} kcal</p>${facts(d)}</div>
+    <div class="dish-buy">${fitText(d)}<strong>${money(d.price)}</strong>${stepper(d)}</div>
   </article>`;
 
 const diets = () =>
@@ -182,13 +182,14 @@ const overview = () => {
 
 const tray = () => {
   const l = lines();
+  const more = `<a class="more only-slim" href="#/order">${ic('back')}${l.length ? 'Add more dishes' : 'See the menu'}</a>`;
   if (!l.length)
-    return `<aside class="tray" id="tray"><h2>Your tray</h2><div class="mini bare"><img src="../assets/img/thali.webp" alt="" width="1000" height="1000"></div><p class="hush">Nothing on it yet. Add a dish and it will land here.</p></aside>`;
+    return `<aside class="tray" id="tray">${more}<h2>Your tray</h2><div class="mini bare"><img src="../assets/img/thali.webp" alt="" width="1000" height="1000"></div><p class="hush">Nothing on it yet. Add a dish and it will land here.</p></aside>`;
   const t = bill();
   const f = ui.form;
   const ids = spread();
   const r = readPlate(ids, S.condition);
-  return `<aside class="tray" id="tray"><form id="pay" novalidate><h2>Your tray</h2>${thali(ids)}
+  return `<aside class="tray" id="tray">${more}<form id="pay" novalidate><h2>Your tray</h2>${thali(ids)}
       <ul class="lines">${l.map((x) => `<li data-k="${x.d.id}"><span>${esc(x.d.name)}</span>${stepper(x.d)}<b>${money(x.d.price * x.q)}</b></li>`).join('')}</ul>
       <div class="sum"><h3>If this is one ${COND[S.condition].noun} meal</h3><ul class="facts">${r.map((m) => `<li class="${m.state === 'bad' ? 'over' : m.state === 'low' ? 'warn' : ''}"><span>${m.label}</span><i style="--v:${Math.max(0.03, m.fill).toFixed(3)}" class="cap"></i><b>${m.v} / ${m.plate}${m.unit}</b></li>`).join('')}</ul></div>
       <dl class="bill"><div><dt>Food</dt><dd>${money(t.sub)}</dd></div><div><dt>Delivery</dt><dd>${t.fee ? money(t.fee) : 'Free'}</dd></div><div class="all"><dt>Total</dt><dd>${money(t.total)}</dd></div></dl>
@@ -212,7 +213,7 @@ const order = () => {
   return `<div class="shop"><section class="menu"><h2 class="sr">Menu</h2>${diets()}<p class="blurb">${COND[S.condition].blurb}</p>
       <div class="chips" role="group" aria-label="Meal">${MEALS.map(([k, l]) => `<button data-act="meal" data-v="${k}" aria-pressed="${ui.meal === k}">${l}</button>`).join('')}</div>
       ${list.length ? `<div class="grid">${list.map(dish).join('')}</div>` : `<div class="empty"><h2>No ${ui.meal === 'snack' ? 'snacks' : ui.meal} for this diet yet</h2><button class="btn" data-act="meal" data-v="all">Show all meals</button></div>`}
-    </section>${tray()}</div>
+    </section>${slim.matches ? '' : tray()}</div>
     ${n ? `<button class="traybar" data-k="bar" data-act="totray"><span>${n} ${n === 1 ? 'dish' : 'dishes'} on your tray</span><b>${money(bill().total)}</b></button>` : ''}`;
 };
 
@@ -261,10 +262,10 @@ const messages = () => {
     }</section></div>`;
 };
 
-const VIEWS = { overview: ['Overview', overview], order: ['Place order', order], orders: ['My orders', orders], messages: ['Messages', messages] };
+const VIEWS = { overview: ['Overview', overview], order: ['Place order', order], orders: ['My orders', orders], messages: ['Messages', messages], tray: ['Your tray', tray] };
 
 const nav = () => [['overview', 'Overview', 0], ['order', 'Place order', count()], ['orders', 'My orders', S.orders.filter(running).length], ['messages', 'Messages', unreadMsgs()]];
-const link = ([k, l, n], short) => `<a href="#/${k}"${ui.view === k ? ' aria-current="page"' : ''}>${ic(k)}<span>${short ? l.replace(/^(Place|My) /, '').replace(/^\w/, (c) => c.toUpperCase()) : l}</span>${n ? `<i class="dot">${n}</i>` : ''}</a>`;
+const link = ([k, l, n], short) => `<a href="#/${k}"${ui.view === k || (k === 'order' && ui.view === 'tray') ? ' aria-current="page"' : ''}>${ic(k)}<span>${short ? l.replace(/^(Place|My) /, '').replace(/^\w/, (c) => c.toUpperCase()) : l}</span>${n ? `<i class="dot">${n}</i>` : ''}</a>`;
 
 const chrome = () => {
   morph($('#side'), `<a class="logo" href="../" aria-label="HealHome home page">${mark('logo')}</a><nav>${nav().map((x) => link(x)).join('')}</nav><h2>Your diet</h2><div class="side-diets">${Object.entries(COND).map(([k, c]) => `<button data-act="diet" data-v="${k}" aria-pressed="${S.condition === k}">${sign(k)}<span>${c.label}</span></button>`).join('')}</div><div class="profile"><span class="face">${esc(letters())}</span><div><b>${esc(S.user)}</b><small>Patient</small></div><button class="round" data-act="logout" aria-label="Log out">${ic('out')}</button></div>`);
@@ -351,7 +352,7 @@ const enter = (name) => {
   const s = thread('support');
   if (!s.msgs.length) say('support', 'them', `Hello ${first()}. Tell me about your diet and any allergies, and I will help you choose.`);
   save();
-  if (!location.hash || location.hash === '#/overview') history.replaceState(null, '', count() ? '#/order' : '#/overview');
+  if (!location.hash || location.hash === '#/overview') history.replaceState(null, '', count() ? '#/tray' : '#/overview');
   show();
   scrollTo(0, 0);
 };
@@ -359,7 +360,7 @@ const enter = (name) => {
 const route = (quietly) => {
   const [, v = 'overview', id] = location.hash.split('/');
   const was = ui.view;
-  ui.view = VIEWS[v] ? v : 'overview';
+  ui.view = v === 'tray' && !slim.matches ? 'order' : VIEWS[v] ? v : 'overview';
   ui.pop = false;
   if (ui.view === 'messages' && S.active) thread(S.active).unread = 0;
   save();
@@ -449,7 +450,7 @@ const act = {
   peek: (el) => openSheet('peek', BY_ID[el.dataset.id]),
   place: () => openSheet('place'),
   shut: () => dlg.close(),
-  totray: () => $('#tray').scrollIntoView({ behavior: quiet.matches ? 'auto' : 'smooth', block: 'start' }),
+  totray: () => (location.hash = '#/tray'),
   askcancel: (el) => openSheet('cancel', find(el)),
   cancel: (el) => {
     const o = find(el);
@@ -462,7 +463,7 @@ const act = {
   again: (el) => {
     find(el).items.forEach((i) => BY_ID[i.id] && (S.cart[i.id] = (S.cart[i.id] || 0) + i.q));
     toast('Added to your tray');
-    location.hash = '#/order';
+    location.hash = '#/tray';
   },
   write: (el) => {
     S.active = el.dataset.id;
@@ -543,10 +544,8 @@ document.addEventListener('submit', (e) => {
   }
 });
 addEventListener('hashchange', route);
-addEventListener('scroll', () => {
-  const t = $('#tray');
-  document.body.classList.toggle('at-tray', !!t && t.getBoundingClientRect().top < innerHeight - 200);
-}, { passive: true });
+slim.addEventListener('change', () => route(true));
+pullDown(dlg, () => dlg.close());
 
 let sig = '';
 setInterval(() => {

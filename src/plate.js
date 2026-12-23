@@ -22,9 +22,17 @@ export function startPlate({ calm }) {
   const meters = $('#meters');
   const out = $('#verdict');
   const go = $('#plateGo');
+  const dock = $('#dockGo');
+  const usual = { text: dock.textContent, href: dock.getAttribute('href') };
+  let near = false;
   let cond = 'diabetes';
   let ids = [...START[cond]];
   const bowls = new Map();
+
+  const share = () => {
+    dock.textContent = near ? go.textContent : usual.text;
+    dock.setAttribute('href', near ? go.getAttribute('href') : usual.href);
+  };
 
   const place = () => {
     ids.forEach((id, i) => {
@@ -74,13 +82,14 @@ export function startPlate({ calm }) {
     const r = readPlate(ids, cond);
     if (meters.childElementCount !== r.length || meters.dataset.c !== cond) {
       meters.dataset.c = cond;
-      meters.innerHTML = r.map((m) => `<div class="meter"><span>${m.label}</span><span></span><div class="gauge" style="--at:72%;grid-column:1/-1"><i style="--v:0"></i></div></div>`).join('');
+      meters.innerHTML = r.map((m) => `<div class="meter"><span>${m.label}</span><b class="amt"><span class="long"></span><span class="brief"></span></b><div class="gauge" style="--at:72%;grid-column:1/-1"><i style="--v:0"></i></div></div>`).join('');
       meters.getBoundingClientRect();
     }
     [...meters.children].forEach((el, i) => {
       const m = r[i];
       el.className = `meter ${m.state}`;
-      el.children[1].textContent = `${m.v}${m.unit}, ${m.dir === 'low' ? 'limit' : 'aim for'} ${m.plate}${m.unit}`;
+      $('.long', el).textContent = `${m.v}${m.unit}, ${m.dir === 'low' ? 'limit' : 'aim for'} ${m.plate}${m.unit}`;
+      $('.brief', el).textContent = `${m.v} / ${m.plate}${m.unit}`;
       $('i', el).style.setProperty('--v', Math.min(1, (m.v / m.plate) * 0.72));
     });
     const [k, text] = note ? ['low', note] : verdict(ids, cond);
@@ -88,6 +97,7 @@ export function startPlate({ calm }) {
     const sum = ids.reduce((a, id) => a + BY_ID[id].price, 0);
     go.textContent = ids.length ? `Order this plate, ${money(sum)}` : 'See the full menu';
     [...shelf.children].forEach((p) => p.setAttribute('aria-pressed', ids.includes(p.dataset.id)));
+    share();
   };
 
   const toggle = (id, from) => {
@@ -106,7 +116,7 @@ export function startPlate({ calm }) {
 
   const stock = () => {
     shelf.innerHTML = DISHES.filter((d) => d.conds.includes(cond))
-      .map((d) => `<button type="button" class="pick" data-id="${d.id}" aria-pressed="false"><span><img src="assets/img/dish/${d.id}.webp" alt="" width="480" height="480" loading="lazy"></span>${d.name}<em>${money(d.price)}</em></button>`)
+      .map((d) => `<button type="button" class="pick" data-id="${d.id}" aria-pressed="false"><span><img src="assets/img/dish/${d.id}.webp" alt="" width="480" height="480" loading="lazy"></span>${d.name.replace(/( with |, ).*/, '<i class="tail">$&</i>')}<em>${money(d.price)}</em></button>`)
       .join('');
     const n = shelf.childElementCount;
     shelf.style.setProperty('--cols', n < 9 ? n : Math.ceil(n / 2));
@@ -132,7 +142,7 @@ export function startPlate({ calm }) {
     })
   );
 
-  go.addEventListener('click', () => {
+  const keep = () => {
     let saved = {};
     try {
       saved = JSON.parse(localStorage.getItem(KEY) || '{}');
@@ -142,7 +152,13 @@ export function startPlate({ calm }) {
     try {
       localStorage.setItem(KEY, JSON.stringify({ ...saved, cart, condition: cond }));
     } catch {}
-  });
+  };
+  go.addEventListener('click', keep);
+  dock.addEventListener('click', () => near && keep());
+  new IntersectionObserver(([e]) => {
+    near = e.isIntersecting;
+    share();
+  }, { rootMargin: '-48% 0px -48% 0px' }).observe($('#plate'));
 
   stock();
   ids.forEach((id) => put(id));

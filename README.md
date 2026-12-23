@@ -10,6 +10,7 @@ Home-cooked meals for diabetes, kidney, heart and post-surgery diets, delivered 
 ## What is inside
 
 - A home page with a live 3D tiffin that opens as you scroll, four rooms that share one table, and a plate builder that adds up nutrition for each diet
+- On phones, one bar at the bottom holds the menu and the order button, the four rooms are photos you swipe, and the tray has its own screen
 - An ordering app with 22 dishes, diet checks, a tray, live order tracking, messages and notifications
 
 HealHome is a concept. Cooks, distances, prices and nutrition numbers are samples, and orders are simulated in the browser. Nobody is charged and no food is sent. Meal limits are general guides and do not replace advice from a doctor or dietitian.

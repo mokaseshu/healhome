@@ -13,7 +13,7 @@ const ROOMS = [
   ['elder', 'Her own house, Vijayawada', 'Living alone with diabetes.', 'Son in Hyderabad', 275, 1.2, 'A grey-haired woman in a beetroot sari eats at her table beside a steel tiffin'],
   ['office', 'Office, Chennai', 'Night shift, heart diet.', 'Family in Nellore', 175, 3.1, 'A man in a white shirt eats at his office desk with city lights behind him']
 ];
-const tall = '(max-width:760px),(max-aspect-ratio:1/1)';
+const tall = '(max-aspect-ratio:1/1),(max-width:760px) and (min-height:481px)';
 const rooms = ROOMS.map(
   ([id, place, who, kin, far, near, alt], i) => `<article class="room r${i + 1}">
         <picture><source media="${tall}" srcset="assets/img/room/${id}-p.webp"><source media="(max-width:1300px)" srcset="assets/img/room/${id}-m.webp"><img src="assets/img/room/${id}.webp" alt="${alt}" width="2300" height="1267" loading="lazy" decoding="async"></picture>
@@ -37,6 +37,8 @@ const parts = {
   v,
   rooms,
   diets,
+  hops: ['Hospital', 'Hostel', 'Her house', 'Office'].map((l, i) => `<button type="button" aria-pressed="${!i}">${l}</button>`).join(''),
+  burger: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 9.500 12 4.500l8.500 5M5 14.200h14M5 19h14"/></svg>',
   'lane-a': order.slice(0, 11).map(plate).join(''),
   'lane-b': order.slice(11).map(plate).join(''),
   'logo-one': logo('one-colour'),
