@@ -161,7 +161,7 @@ h2{font-size:clamp(2.9rem,7vw,7.6rem)}
 .night img.lit{clip-path:circle(var(--r,150%) at var(--cx,84%) var(--cy,82%))}
 .night .stage::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(24,8,34,.42) 0,rgba(24,8,34,.08) 46%,transparent 62%)}
 .bye{position:absolute;z-index:2;left:var(--pad);right:var(--pad);top:clamp(80px,12svh,140px)}
-.bye h2{font-size:clamp(2.7rem,7.4vw,8.4rem);line-height:1.12;letter-spacing:-.02em}
+.bye h2{font-size:clamp(2.7rem,7.4vw,8.4rem);line-height:1.12;letter-spacing:-.02em;padding-bottom:.2em}
 .bye p{margin:.5em 0 1.5em;font-size:clamp(1.25rem,1.9vw,1.8rem);font-weight:500}
 
 .foot{background:var(--beet-night);color:var(--rice);padding:clamp(52px,8svh,90px) var(--pad) 40px}
@@ -234,6 +234,7 @@ h2{font-size:clamp(2.9rem,7vw,7.6rem)}
   .bye h2{line-height:1.16;font-size:clamp(2.7rem,12.6vw,5.6rem)}
   .foot-in{grid-template-columns:1fr}
 }
+@media (min-width:600px) and (max-width:760px),(min-width:600px) and (max-aspect-ratio:1/1){.cta{justify-content:flex-start;gap:30px}.cta .btn{flex:0 1 320px}}
 @media (max-width:400px){.diets{grid-template-columns:1fr 1fr}.diets label{flex-direction:row;align-items:center;min-height:60px}}
 @media (max-width:1100px) and (min-width:761px) and (min-aspect-ratio:1/1){.shelf{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media (max-width:900px){.links{display:none}}
