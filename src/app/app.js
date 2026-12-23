@@ -50,7 +50,7 @@ const save = () => {
     localStorage.setItem(KEY, JSON.stringify(S));
   } catch {}
 };
-const ui = { view: 'overview', meal: 'all', filter: 'all', draft: '', pop: false, peek: null, dlg: null, error: '', form: { address: '', slot: 0, pay: 'cod', note: '' } };
+const ui = { view: 'overview', meal: 'all', filter: 'all', draft: '', pop: false, peek: null, dlg: null, error: '', form: { address: '', slot: null, pay: 'cod', note: '' } };
 
 const first = () => S.user.trim().split(/\s+/)[0] || 'there';
 const letters = () => S.user.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || 'G';
@@ -61,7 +61,16 @@ const today = () => {
   const size = slim.matches ? 'short' : 'long';
   return `${d.toLocaleDateString('en-IN', { weekday: size })}, ${d.getDate()} ${d.toLocaleDateString('en-IN', { month: size })}`;
 };
-const slotDay = (s) => (new Date().getHours() + new Date().getMinutes() / 60 < s.h ? 'Today' : 'Tomorrow');
+const dayName = (t) => {
+  const gap = Math.round((new Date(t).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 864e5);
+  return gap === 0 ? 'Today' : gap === 1 ? 'Tomorrow' : `${new Date(t).getDate()} ${new Date(t).toLocaleDateString('en-IN', { month: 'short' })}`;
+};
+const slots = () => {
+  const now = new Date();
+  const h = now.getHours() + now.getMinutes() / 60;
+  return SLOTS.map((s, i) => ({ ...s, i, due: now.getTime() + (h < s.h ? 0 : 864e5) })).sort((a, b) => a.due - b.due || a.i - b.i);
+};
+const picked = () => slots().find((s) => ui.form.slot !== null && s.i === +ui.form.slot) || slots()[0];
 
 const stage = (o) => (o.cancelled ? -1 : Math.min(3, Math.floor((Date.now() - o.at) / STEP)));
 const along = (o) => Math.min(1, (Date.now() - o.at) / STEP / 3);
@@ -188,7 +197,7 @@ const tray = () => {
         <textarea id="addr" name="address" rows="2" placeholder="Ward, room or house number, street, area" autocomplete="street-address"${ui.error ? ' aria-invalid="true" aria-describedby="addrErr"' : ''}>${esc(f.address || S.location)}</textarea>
         ${ui.error ? `<p class="err" id="addrErr" role="alert">${ui.error}</p>` : ''}
         <label for="slot">When?</label>
-        <select id="slot" name="slot">${SLOTS.map((s, i) => `<option value="${i}"${+f.slot === i ? ' selected' : ''}>${slotDay(s)}, ${s.label}</option>`).join('')}</select>
+        <select id="slot" name="slot">${slots().map((s) => `<option value="${s.i}"${s.i === picked().i ? ' selected' : ''}>${dayName(s.due)}, ${s.label}</option>`).join('')}</select>
         <fieldset><legend>Pay at the door</legend><label class="opt"><input type="radio" name="pay" value="cod"${f.pay === 'cod' ? ' checked' : ''}>Cash</label><label class="opt"><input type="radio" name="pay" value="upi"${f.pay === 'upi' ? ' checked' : ''}>UPI</label></fieldset>
         <label for="note">Note for the cook <span>(optional)</span></label>
         <textarea id="note" name="note" rows="2" placeholder="Allergies, spice level or salt limit">${esc(f.note)}</textarea>
@@ -215,7 +224,7 @@ const orderCard = (o) => {
       <header><div><h2>${o.cancelled ? 'Cancelled' : ['Order placed', 'Cooking now', 'On the way', 'Delivered'][s]}</h2><p>Order ${o.code}<br>${stamp(o.at)}</p></div><div class="stack">${o.items.slice(0, 4).map((i) => pic(i.id)).join('')}</div></header>
       ${o.cancelled ? '' : tracker(o)}
       <ul class="lines plain">${o.items.map((i) => `<li><span>${i.q} × ${esc(i.name)}</span><b>${money(i.q * i.price)}</b></li>`).join('')}<li class="all"><span>Total, ${o.pay === 'upi' ? 'UPI' : 'cash'} at the door</span><b>${money(o.total)}</b></li></ul>
-      <p class="who"><b>${esc(c.name)}</b> ${verb} ${c.km} km away.<br>${esc(o.slot)}. ${esc(o.address)}</p>
+      <p class="who"><b>${esc(c.name)}</b> ${verb} ${c.km} km away.<br>${o.due ? `${dayName(o.due)}, ` : ''}${esc(o.slot)}. ${esc(o.address)}</p>
       <div class="acts"><button class="btn small" data-act="again" data-id="${o.id}">Order again</button><button class="plain-btn" data-act="write" data-id="${o.id}">Message ${esc(c.name.split(' ')[0])}</button>${!o.cancelled && s < 2 ? `<button class="plain-btn" data-act="askcancel" data-id="${o.id}">Cancel order</button>` : ''}</div>
     </article>`;
 };
@@ -398,14 +407,15 @@ const place = () => {
     return;
   }
   ui.error = '';
-  const slot = SLOTS[+f.slot];
+  const slot = picked();
   const o = {
     id: 'o' + Date.now(),
     code: 'HH-' + Math.floor(1000 + Math.random() * 9000),
     at: Date.now(),
     items: lines().map((l) => ({ id: l.d.id, name: l.d.name, price: l.d.price, q: l.q })),
     total: bill().total,
-    slot: `${slotDay(slot)}, ${slot.label}`,
+    slot: slot.label,
+    due: slot.due,
     address,
     pay: f.pay,
     note: f.note.trim(),
@@ -416,7 +426,7 @@ const place = () => {
   S.orders.push(o);
   S.cart = {};
   if (!S.location) S.location = address.slice(0, 40);
-  Object.assign(ui.form, { address: '', note: '' });
+  Object.assign(ui.form, { address: '', note: '', slot: null });
   ui.filter = 'all';
   note(`Order ${o.code} ${TOLD[0]}.`);
   say(o.id, 'them', `Hello ${first()}, this is ${COOKS[o.cook].name.split(' ')[0]}. I will cook this fresh for you${o.note ? ', and I have read your note' : ''}.`);
