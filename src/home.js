@@ -47,7 +47,7 @@ const onScroll = () => {
   const y = scrollY;
   const past = y > innerHeight * 0.5;
   bar.classList.toggle('solid', past);
-  if (!past || y < last - 3) bar.classList.remove('away');
+  if (y < 30 || y < last - 3) bar.classList.remove('away');
   else if (y > last + 3 && !bar.contains(document.activeElement)) bar.classList.add('away');
   last = y;
 };

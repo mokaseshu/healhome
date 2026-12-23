@@ -22,7 +22,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preload" href="assets/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.classList.add(matchMedia('(prefers-reduced-motion:reduce)').matches?'calm':'js')</script>
-<link rel="stylesheet" href="assets/css/home.css?v=2612231216">
+<link rel="preload" as="image" href="assets/tiffin/shut.webp" fetchpriority="high">
+<link rel="preload" as="image" href="assets/tiffin/photo-s.webp" media="(max-width: 600px), (max-height: 480px)">
+<link rel="preload" as="image" href="assets/tiffin/photo.webp" media="(min-width: 600.1px) and (min-height: 480.1px)">
+<link rel="preload" as="image" href="assets/tiffin/relief.webp">
+<link rel="stylesheet" href="assets/css/home.css?v=2612231829">
 </head>
 <body>
 <a class="skip" href="#plate">Skip to build a plate</a>
@@ -43,7 +47,7 @@
   <section class="tiffin" id="inside">
     <div class="stage">
       <h1 class="say"><span class="say-a"><i>Home is</i></span> <span class="say-b"><i>never far</i></span></h1>
-      <img class="poster" src="data:," data-src="assets/img/tiffin-open.webp" alt="" width="1000" height="1320">
+      <img class="poster" src="data:," alt="" width="1000" height="1017" decoding="sync">
       <canvas class="gl" id="gl" role="img" aria-label="A steel tiffin box with a beetroot roof for a lid, lifted open to show green beans, cucumber and carrot above brown rice and palak dal"></canvas>
       <div class="lead">
         <p>Meals for diabetes, kidney, heart and recovery diets, cooked in a home kitchen close to you.</p>
@@ -64,7 +68,7 @@
       </div>
       <div class="note note-3">
         <h2>Then the roof goes on.</h2>
-        <p>Latched in the kitchen at 12:10 pm. The next person to open it is you.</p>
+        <p>Closed in the kitchen at 12:10 pm. The next person to open it is you.</p>
       </div>
     </div>
   </section>
@@ -201,6 +205,6 @@
     <a class="btn lit" href="app/">Order a meal</a>
   </div>
 </dialog>
-<script type="module" src="assets/js/home.js?v=2612231216"></script>
+<script type="module" src="assets/js/home.js?v=2612231829"></script>
 </body>
 </html>

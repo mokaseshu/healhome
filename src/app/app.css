@@ -278,7 +278,7 @@ td{text-align:right;font-variant-numeric:tabular-nums}
   .title p{font-size:1rem;white-space:nowrap}
   .place{max-width:38vw;padding:2px 12px 0 8px}
   .hi{grid-template-columns:minmax(0,1fr) clamp(118px,33vw,250px);margin-top:6px;padding:22px 0 24px 20px;overflow:hidden;border-radius:8px 8px 36px 36px}
-  .hi img{align-self:start;justify-self:center;width:clamp(210px,58vw,430px);max-width:none;height:auto;margin:-22px 14px -160px 0}
+  .hi img{align-self:start;justify-self:center;width:clamp(210px,58vw,430px);max-width:none;height:auto;margin:-22px 0 -160px 0}
   .hi p{font-size:1.125rem}
   .hi h2{margin:.18em 0 .5em;font-size:clamp(1.9rem,8.4vw,3.6rem)}
   .hi .btn{min-height:50px;font-size:1.125rem;border-radius:4px 4px 18px 18px}
@@ -348,7 +348,7 @@ td{text-align:right;font-variant-numeric:tabular-nums}
   .peek-pic+div{padding:20px 20px 0}
   .hello{display:block}
   .hello-pic{height:clamp(128px,22svh,240px);padding:0 14px 0 0;justify-items:end;overflow:hidden}
-  .hello-pic img{height:auto;width:clamp(168px,46vw,320px);margin-top:10px;align-self:start}
+  .hello-pic img{height:auto;width:clamp(180px,51vw,340px);margin:6px -16px 0 0;align-self:start}
   .hello h1{font-size:clamp(1.8rem,9vw,3.6rem)}
   .hello label,.hello legend{margin-top:16px}
   .hello .diets label{min-height:56px;margin:0}
